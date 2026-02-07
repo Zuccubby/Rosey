@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Rose Day ❤️</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+  margin:0;min-height:100svh;
+  background:linear-gradient(135deg,#ffd6e0,#fff1f5);
+  display:flex;justify-content:center;align-items:center;
+  overflow:hidden;
+}
+.card{
+  width:90%;max-width:380px;
+  background:#fff;padding:22px;border-radius:22px;
+  text-align:center;
+  box-shadow:0 20px 45px rgba(0,0,0,.2);
+  position:relative;
+}
+.rose{font-size:60px;animation:bounce 1.2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.btn{padding:14px 22px;border:none;border-radius:30px;font-size:16px;cursor:pointer}
+.water,.yes{background:#ff4d6d;color:#fff}
+.no{
+  background:#fff;border:2px solid #ff4d6d;color:#333;
+  position:absolute;left:50%;transform:translateX(-50%)
+}
+.hidden{display:none}
+.confetti{
+  position:fixed;top:-10px;font-size:18px;
+  animation:fall linear infinite;
+}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/10/30/audio_4e3c0a2b4d.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card" id="page1">
+  <div class="rose">🌱</div>
+  <h3>Growing your rose…</h3>
+  <p>Tap or Swipe to water 💧</p>
+  <button class="btn water" onclick="grow()">Water</button>
+</div>
+
+<div class="card hidden" id="page2">
+  <div class="rose">🌹</div>
+  <h2>For You, Baby</h2>
+  <p>Will you accept this rose and be my favorite person?</p>
+  <button class="btn yes" id="yesBtn" onclick="finalPage()">Yessss ❤️</button>
+  <button class="btn no" id="noBtn" onclick="moveNo()">No</button>
+</div>
+
+<div class="card hidden" id="page3">
+  <div class="rose">🌹</div>
+  <h2>Happy Rose Day 💖</h2>
+  <h3>Hey Baby!</h3>
+  <p>
+    Just like this rose, my feelings for you grow stronger every day.
+    Thank you for being mine 🌸
+  </p>
+</div>
+
+<script>
+let growCount=0,yesSize=1;
+let musicStarted=false;
+const music=document.getElementById('bgMusic');
+
+function startMusic(){
+  if(!musicStarted){
+    music.volume=0.6;
+    music.play().catch(()=>{});
+    musicStarted=true;
+  }
+}
+
+function grow(){
+  startMusic();
+  growCount++;
+  const rose=document.querySelector('#page1 .rose');
+  rose.textContent=growCount<3?'🌿':'🌹';
+  if(growCount>=3){
+    page1.classList.add('hidden');
+    page2.classList.remove('hidden');
+    setInitialNo();
+    confettiRain(false);
+  }
+}
+function setInitialNo(){
+  const no=document.getElementById('noBtn');
+  const yes=document.getElementById('yesBtn');
+  no.style.top=(yes.offsetTop+yes.offsetHeight+12)+'px';
+}
+function moveNo(){
+  startMusic();
+  yesSize+=0.18;
+  document.getElementById('yesBtn').style.transform=`scale(${yesSize})`;
+  const no=document.getElementById('noBtn');
+  no.style.top=Math.random()*70+'%';
+  no.style.left=Math.random()*70+'%';
+}
+function finalPage(){
+  startMusic();
+  page2.classList.add('hidden');
+  page3.classList.remove('hidden');
+  confettiRain(true);
+}
+function confettiRain(big){
+  setInterval(()=>{
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.textContent=big?'❤️':'🌸';
+    c.style.left=Math.random()*100+'%';
+    c.style.animationDuration=2+Math.random()*3+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),5000);
+  },big?120:260);
+}
+
+// Swipe to water
+let touchStartY=0;
+document.addEventListener('touchstart',e=>touchStartY=e.touches[0].clientY);
+document.addEventListener('touchend',e=>{
+  if(touchStartY-e.changedTouches[0].clientY>50) grow();
+});
+</script>
+</body>
+</html>
